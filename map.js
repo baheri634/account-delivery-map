@@ -45,7 +45,7 @@ const roles = {
   creative: {
     title: 'Creative Execution Lead',
     summary: 'The POC briefs the Creative EL directly. Performance coordinates production specs and asset readiness with that EL.',
-    routes: [['POC ↔ Creative EL', 'Share client context, approvals and status. The Account overview shows this direct handoff.'], ['Creative EL ↔ Performance E1', 'Confirm formats, asset version, approval state and revised ETA. Creative assigns work to its own E1 and E2.']]
+    routes: [['POC ↔ Creative EL', 'Share client context, approvals and status directly.'], ['Creative EL ↔ Performance E1', 'Confirm formats, asset version, approval state and revised ETA. Creative assigns work to its own E1 and E2.']]
   }
 };
 
@@ -83,9 +83,7 @@ const map = document.querySelector('#map');
 const canvas = map.querySelector('canvas');
 const context = canvas.getContext('2d');
 const nodes = Object.fromEntries([...map.querySelectorAll('[data-role]')].map(node => [node.dataset.role, node]));
-const viewButtons = [...document.querySelectorAll('[data-view]')];
-const overview = document.querySelector('#account-overview');
-const teamMap = document.querySelector('#team-map');
+const hint = document.querySelector('#hint');
 const detailLabel = document.querySelector('#detail-label');
 const detailTitle = document.querySelector('#detail-title');
 const detailSummary = document.querySelector('#detail-summary');
@@ -94,7 +92,6 @@ const stepList = document.querySelector('#steps');
 const example = document.querySelector('#example');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
-let view = 'overview';
 let pinned = null;
 let hovered = null;
 let step = null;
@@ -110,23 +107,19 @@ const stepButtons = steps.map((item, index) => {
   return button;
 });
 
+function settle() {
+  map.classList.remove('is-fresh');
+  hint.classList.add('is-done');
+}
+
 function showStep(index) {
+  if (index !== null) settle();
   step = index;
   pinned = null;
   hovered = null;
   render();
 }
 
-function setView(name) {
-  view = name;
-  example.hidden = name !== 'keemti';
-  overview.hidden = name !== 'overview';
-  teamMap.hidden = name === 'overview';
-  resetDepartmentFocus();
-  viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === name)));
-  document.querySelector('#map-title').textContent = name === 'keemti' ? 'Keemti Hyperlocal · Example' : 'Performance team';
-  showStep(name === 'keemti' ? 0 : null);
-}
 
 function screenRect(node, base) {
   const box = node.getBoundingClientRect();
@@ -158,7 +151,7 @@ function draw(active, current) {
   canvas.width = Math.round(base.width * scale);
   canvas.height = Math.round(base.height * scale);
   context.setTransform(scale, 0, 0, scale, 0, 0);
-  const colors = { account: '#8ac9ff', execution: '#d3f474', decision: '#e7b47b' };
+  const colors = { account: '#45AFB6', execution: '#12384A', decision: '#B8823C' };
 
   for (const edge of edges) {
     const a = screenRect(nodes[edge.from], base);
@@ -173,9 +166,9 @@ function draw(active, current) {
       points = [{ x: a.x - a.w / 4, y: a.y + a.h / 2 + 3 }, { x: a.x - a.w / 4, y: gapY },
         { x: 5, y: gapY }, { x: 5, y: b.y }, { x: b.x - b.w / 2 - 3, y: b.y }];
     }
-    const color = active.has(edge.id) ? colors[edge.kind] : '#59625b';
+    const color = active.has(edge.id) ? colors[edge.kind] : (active.size === edges.length ? '#B9C4C7' : '#E3E7E8');
     context.strokeStyle = color;
-    context.lineWidth = active.has(edge.id) ? 1.8 : 1;
+    context.lineWidth = active.has(edge.id) ? 2.2 : 1;
     context.setLineDash(edge.kind === 'decision' ? [4, 4] : []);
     context.beginPath();
     context.moveTo(points[0].x, points[0].y);
@@ -209,7 +202,7 @@ function render() {
   detailLabel.textContent = info ? role.toUpperCase() : route ? 'CURRENT HANDOFF' : 'OVERVIEW';
   detailTitle.textContent = info?.title ?? route?.title ?? 'The EL connects both sides';
   detailSummary.textContent = info?.summary ?? route?.text ??
-    'Client context and account updates move through the POC and EL. The EL coordinates execution and involves the GL when a department decision is needed.';
+    'Client context and account updates move between the POC and the EL. The EL briefs E1 and E2 in full and brings in the GL only when a department decision is needed. Hover over a role to trace its flow.';
   detailRoutes.replaceChildren();
   for (const [label, description] of info?.routes ?? []) {
     const item = document.createElement('li');
@@ -225,8 +218,9 @@ function render() {
   });
   previous.disabled = step === null || step === 0;
   next.disabled = step === steps.length - 1;
+  next.textContent = step === null ? 'Start walkthrough →' : 'Next handoff →';
   const stepText = document.querySelector('#step-text');
-  const walkthroughText = current?.text ?? 'Choose a handoff or select Next handoff to begin.';
+  const walkthroughText = current?.text ?? 'Select Start walkthrough to follow a store-launch request from the client to launch, one handoff at a time.';
   if (stepText.textContent !== walkthroughText) stepText.textContent = walkthroughText;
   draw(active, route);
 }
@@ -235,6 +229,7 @@ for (const [role, node] of Object.entries(nodes)) {
   node.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'mouse') return;
     hovered = role;
+    settle();
     render();
   });
   node.addEventListener('pointerleave', () => {
@@ -243,14 +238,13 @@ for (const [role, node] of Object.entries(nodes)) {
   });
   node.addEventListener('click', () => {
     pinned = pinned === role ? null : role;
+    settle();
     hovered = null;
     render();
   });
 }
-viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 function resetFocus() {
-  if (view === 'overview') resetDepartmentFocus();
-  else showStep(null);
+  showStep(null);
 }
 document.querySelector('#reset').addEventListener('click', resetFocus);
 document.addEventListener('keydown', event => {
@@ -263,97 +257,5 @@ function moveStep(offset) {
 }
 previous.addEventListener('click', () => moveStep(-1));
 next.addEventListener('click', () => moveStep(1));
-const departments = [
-  { key: 'retention', title: 'Retention' },
-  { key: 'paid', title: 'Paid Media' },
-  { key: 'creative', title: 'Creative' },
-  { key: 'copy', title: 'Copy' }
-];
-const departmentRoles = [
-  ['el', 'Execution Lead'],
-  ['gl', 'Growth Lead'],
-  ['e1', 'Execution owner'],
-  ['e2', 'Execution support']
-];
-const overviewIntro = 'The POC exchanges briefs and updates directly with the Retention, Paid Media and Creative ELs. Copy has its own delivery structure. When Copy has a separate commitment, the POC also works directly with its EL.';
-const lanes = document.querySelector('#department-lanes');
-const departmentDetail = document.querySelector('#department-detail');
-let departmentPinned = null;
-let departmentHovered = null;
-
-for (const department of departments) {
-  const lane = document.createElement('article');
-  lane.className = 'department';
-  lane.dataset.department = department.key;
-  lane.innerHTML = `
-    <h3>${department.title}</h3>
-    <p class="department-route">${department.key === 'copy' ? 'POC ↔ EL when separately scoped' : 'POC ↔ EL'}</p>
-    <div class="department-roles">
-      ${departmentRoles.map(([key, title]) =>
-        `<button type="button" data-department-role="${department.key}:${key}" aria-label="${department.title} ${title}" aria-pressed="false"><span>${key.toUpperCase()}</span>${title}</button>`
-      ).join('')}
-    </div>`;
-  lanes.append(lane);
-}
-
-const departmentButtons = [...overview.querySelectorAll('[data-department-role]')];
-
-function departmentSummary(lane, role) {
-  if (!role || role === 'poc') return overviewIntro;
-  const title = departments.find(department => department.key === lane).title;
-  const descriptions = {
-    el: 'EL exchanges client context and account status with the POC, brings relevant growth, reporting or execution decisions to the GL when needed, and briefs E1 and E2 in full.',
-    gl: 'GL discusses department growth, reporting or execution decisions with the EL when needed. The EL takes that direction back into account delivery.',
-    e1: 'E1 receives the full brief from the EL, owns the assigned execution, and reports progress, blockers and completed work to the EL.',
-    e2: 'E2 receives the full brief and assigned checks from the EL, and reports progress, QA or blockers back to the EL.'
-  };
-  return title + ' ' + descriptions[role];
-}
-
-function renderDepartments() {
-  const active = departmentHovered ?? departmentPinned;
-  const [lane, role] = active?.split(':') ?? [];
-  for (const button of departmentButtons) {
-    const key = button.dataset.departmentRole;
-    const [buttonLane, buttonRole] = key.split(':');
-    const directPoc = role === 'poc' && buttonRole === 'el';
-    const sameLane = buttonLane === lane && (role === 'el' || buttonRole === 'el');
-    const directToPoc = role === 'el' && buttonRole === 'poc';
-    const dim = active && key !== active && !directPoc && !sameLane && !directToPoc;
-    button.classList.toggle('is-dim', Boolean(dim));
-    button.classList.toggle('is-selected', key === active);
-    button.setAttribute('aria-pressed', String(key === departmentPinned));
-  }
-  for (const card of lanes.children) {
-    card.querySelector('.department-route').classList.toggle('is-dim',
-      Boolean(active && role !== 'poc' && !(role === 'el' && card.dataset.department === lane)));
-  }
-  departmentDetail.textContent = departmentSummary(lane, role);
-}
-
-function resetDepartmentFocus() {
-  departmentPinned = null;
-  departmentHovered = null;
-  renderDepartments();
-}
-
-for (const button of departmentButtons) {
-  const key = button.dataset.departmentRole;
-  button.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    departmentHovered = key;
-    renderDepartments();
-  });
-  button.addEventListener('pointerleave', () => {
-    departmentHovered = null;
-    renderDepartments();
-  });
-  button.addEventListener('click', () => {
-    departmentPinned = departmentPinned === key ? null : key;
-    departmentHovered = null;
-    renderDepartments();
-  });
-}
-
 new ResizeObserver(render).observe(map);
-setView(view);
+render();

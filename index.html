@@ -3,77 +3,178 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore how client information and creative delivery move through a Performance account team.">
+  <meta name="description" content="How client information, creative delivery and planning move through an account team under the Execution Lead model.">
   <meta name="robots" content="noindex">
   <title>Account delivery map | Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script defer src="map.js"></script>
 </head>
 <body>
-  <main>
-    <header class="masthead">
-      <span class="wordmark"><i aria-hidden="true"></i> ACCOUNT OPERATIONS</span>
-      <span class="status">Proposed workflow</span>
-    </header>
-    <section class="intro" aria-labelledby="title">
-      <h1 id="title">Account delivery map<span>.</span></h1>
-      <p>The Execution Lead connects the client conversation, department decisions and day-to-day delivery.</p>
-    </section>
-    <div class="toolbar">
-      <nav class="views" aria-label="Map views">
-        <button type="button" data-view="overview" aria-pressed="true">Account overview</button>
-        <button type="button" data-view="performance" aria-pressed="false">Performance structure</button>
-        <button type="button" data-view="keemti" aria-pressed="false">Keemti Hyperlocal</button>
+  <header class="hero">
+    <div class="wrap">
+      <div class="masthead">
+        <span class="wordmark">BAHERI MEDIA · ACCOUNT OPERATIONS</span>
+        <span class="status">Proposed workflow</span>
+      </div>
+      <h1>Account delivery map</h1>
+      <span class="rule" aria-hidden="true"></span>
+      <p>The Execution Lead is the account owner’s window into each department. This page shows how information moves on a live account, how a weekly creative sprint runs, and how the 70/30 split fits monthly and quarterly planning.</p>
+      <nav class="jump" aria-label="Sections">
+        <a href="#example-section">Client example</a>
+        <a href="#sprint-section">Weekly sprint</a>
+        <a href="#planning-section">Monthly and quarterly planning</a>
       </nav>
-      <button type="button" id="reset">Reset focus <span aria-hidden="true">↺</span></button>
     </div>
-    <section id="account-overview" class="account-overview" aria-labelledby="account-overview-title">
-      <header class="map-head">
-        <h2 id="account-overview-title">Keemti Hyperlocal · Account overview</h2>
-        <span>Hover to trace · Select to pin</span>
-      </header>
-      <div class="department-map">
-        <button class="account-poc" type="button" data-department-role="account:poc" aria-pressed="false">
-          <span>POC</span><strong>Account owner</strong>
-        </button>
-        <div id="department-lanes" class="department-lanes"></div>
+  </header>
+
+  <main class="wrap">
+    <section id="example-section" class="section" aria-labelledby="example-heading">
+      <p class="eyebrow">Client example</p>
+      <h2 id="example-heading">Keemti Hyperlocal · Performance team</h2>
+      <p class="lede">Performance is the reference team because most paid-media delivery depends on Creative. The POC also speaks directly to the ELs of the other scoped departments, such as Retention, Creative and Copy.</p>
+
+      <div class="hint" id="hint" role="note">
+        <span class="hint-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 3v11.5l2.8-2.6 2.1 4.9 2.2-.9-2.1-4.9H17L8 3z" fill="currentColor"/></svg>
+        </span>
+        <span><strong>Hover over any role</strong> to see who that person talks to. Everyone outside that flow greys out. Click or tap a role to pin it, then use the walkthrough below to follow a real request.</span>
       </div>
-      <p id="department-detail" class="department-detail" aria-live="polite"></p>
-    </section>
-    <section class="workspace" id="team-map" aria-label="Interactive department flow" hidden>
-      <div class="map-panel">
-        <div class="map-head">
-          <h2 id="map-title">Performance team</h2>
-          <span>Hover to trace · Select to pin</span>
+
+      <div class="workspace">
+        <div class="map-panel">
+          <div class="map-head">
+            <h3>Who talks to whom</h3>
+            <button type="button" id="reset">Reset <span aria-hidden="true">↺</span></button>
+          </div>
+          <div class="map is-fresh" id="map">
+            <canvas aria-hidden="true"></canvas>
+            <button class="role" data-role="client" aria-pressed="false"><span>CLIENT</span><strong>Client team</strong></button>
+            <button class="role" data-role="poc" aria-pressed="false"><span>POC</span><strong>Account owner</strong><em class="start-tag">Start here</em></button>
+            <button class="role" data-role="el" aria-pressed="false"><span>PERFORMANCE EL</span><strong>Execution Lead</strong></button>
+            <button class="role" data-role="gl" aria-pressed="false"><span>GL</span><strong>Growth Lead</strong></button>
+            <button class="role" data-role="e1" aria-pressed="false"><span>E1</span><strong>Execution owner</strong></button>
+            <button class="role" data-role="e2" aria-pressed="false"><span>E2</span><strong>Execution support</strong></button>
+            <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE EL</span><strong>Creative handoff</strong></button>
+          </div>
+          <div class="legend" aria-label="Arrow legend"><span><i></i> Account communication</span><span><i></i> Execution handoff</span><span><i></i> Only when needed</span></div>
         </div>
-        <div class="map" id="map">
-          <canvas aria-hidden="true"></canvas>
-          <button class="role" data-role="client" aria-pressed="false"><span>CLIENT</span><strong>Client team</strong></button>
-          <button class="role" data-role="poc" aria-pressed="false"><span>POC</span><strong>Account owner</strong></button>
-          <button class="role" data-role="el" aria-pressed="false"><span>EL</span><strong>Execution Lead</strong></button>
-          <button class="role" data-role="gl" aria-pressed="false"><span>GL</span><strong>Growth Lead</strong></button>
-          <button class="role" data-role="e1" aria-pressed="false"><span>E1</span><strong>Execution owner</strong></button>
-          <button class="role" data-role="e2" aria-pressed="false"><span>E2</span><strong>Execution support</strong></button>
-          <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE EL</span><strong>Creative handoff</strong></button>
+        <aside class="details" aria-labelledby="detail-title" aria-live="polite">
+          <div class="detail-label" id="detail-label">OVERVIEW</div>
+          <h3 id="detail-title">The EL connects both sides</h3>
+          <p id="detail-summary"></p>
+          <ul id="detail-routes"></ul>
+        </aside>
+      </div>
+
+      <div class="walkthrough" id="example" aria-labelledby="walk-title">
+        <div class="walk-head">
+          <div><p class="eyebrow small">Walkthrough</p><h3 id="walk-title">A store-launch creative request</h3></div>
+          <div class="step-controls"><button type="button" id="previous">← Back</button><button type="button" id="next" class="primary">Start walkthrough →</button></div>
         </div>
-        <div class="legend" aria-label="Arrow legend"><span><i></i> Account communication</span><span><i></i> Execution handoff</span><span><i></i> When needed</span></div>
+        <ol id="steps" aria-label="Walkthrough handoffs"></ol>
+        <p id="step-text" aria-live="polite"></p>
       </div>
-      <aside class="details" aria-labelledby="detail-title">
-        <div class="detail-label" id="detail-label">OVERVIEW</div>
-        <h2 id="detail-title">The EL connects both sides</h2>
-        <p id="detail-summary">Select a role to see what it sends, what it receives and who it works with.</p>
-        <ul id="detail-routes"></ul>
-      </aside>
     </section>
-    <section class="example" id="example" hidden aria-labelledby="example-title">
-      <div class="example-header">
-        <div><p class="eyebrow">ILLUSTRATIVE WALKTHROUGH</p><h2 id="example-title">A store-launch creative request</h2></div>
-        <div class="step-controls"><button type="button" id="previous">Back</button><button type="button" id="next">Next handoff →</button></div>
+
+    <section id="sprint-section" class="section" aria-labelledby="sprint-heading">
+      <p class="eyebrow">Weekly sprint</p>
+      <h2 id="sprint-heading">How a paid-media creative sprint runs</h2>
+      <p class="lede">Each sprint turns what Paid saw last week into a small set of tested creatives. It draws on the flexible 30% of creative capacity, so a brief that is ready on Tuesday can move on Tuesday.</p>
+
+      <ol class="flow week">
+        <li class="flow-step">
+          <span class="when">Monday · 45 min</span>
+          <h3>Sprint planning</h3>
+          <p class="who">POC · Performance EL · Creative EL · Copy EL</p>
+          <ul>
+            <li>Paid shares last week’s results and the question to test</li>
+            <li>Agree the variants, formats and a success criterion</li>
+            <li>Creative EL books them into flexible slots and gives dates</li>
+          </ul>
+        </li>
+        <li class="flow-step loop">
+          <span class="when">Tuesday to Thursday · daily</span>
+          <h3>Build, approve, launch</h3>
+          <p class="who">Each department’s EL with its E1 and E2</p>
+          <div class="mini-flow" aria-label="Daily loop">
+            <span>9:00 EL stand-up</span><span>Creative delivers in its slot</span><span>POC gets client approval</span><span>Paid launches and records the ad ID</span>
+          </div>
+          <p class="note">Urgent client asks use the same flexible slots. If one bumps a sprint item, the Creative EL gives that item a new date.</p>
+        </li>
+        <li class="flow-step">
+          <span class="when">Friday · 30 min</span>
+          <h3>Review and rebook</h3>
+          <p class="who">POC · Performance EL · Creative EL</p>
+          <ul>
+            <li>Planned vs launched, with launch dates and ad IDs</li>
+            <li>Early signals that feed next week’s question</li>
+            <li>Missed items get a new date, not a silent carry-over</li>
+          </ul>
+        </li>
+      </ol>
+      <p class="loop-back"><span aria-hidden="true">↺</span> Friday’s findings become Monday’s test question.</p>
+    </section>
+
+    <section id="planning-section" class="section" aria-labelledby="planning-heading">
+      <p class="eyebrow">Monthly and quarterly planning</p>
+      <h2 id="planning-heading">Where the 70/30 split fits</h2>
+      <p class="lede">The quarter sets the planned 70%. The weekly sprint uses the flexible 30%. The month-end review checks whether the split matched what the team actually delivered.</p>
+
+      <ol class="flow plan">
+        <li class="flow-step">
+          <span class="when">Quarterly</span>
+          <h3>Quarter plan</h3>
+          <p>Campaigns, offers, festive dates and client commitments for the quarter, agreed by the POC and each department’s GL and EL.</p>
+        </li>
+        <li class="flow-step">
+          <span class="when">By the 25th</span>
+          <h3>Next month locked</h3>
+          <p>Each EL breaks the quarter into next month’s deliverables for the account, with owners and due dates.</p>
+        </li>
+        <li class="flow-step split-step">
+          <span class="when">Calendar booking</span>
+          <h3>ELs book capacity</h3>
+          <div class="split" role="img" aria-label="Seventy percent planned, thirty percent flexible">
+            <div class="planned"><b>70%</b></div>
+            <div class="flex"><b>30%</b></div>
+          </div>
+          <p>E1 and E2 calendars are 70% pre-booked with the monthly plan. The rest stays open for sprints and urgent asks.</p>
+        </li>
+        <li class="flow-step">
+          <span class="when">Every week</span>
+          <h3>Sprints use the 30%</h3>
+          <p>Tests, new hooks, replacements for weak ads and urgent client requests.</p>
+        </li>
+        <li class="flow-step">
+          <span class="when">Month end</span>
+          <h3>Review the split</h3>
+          <p>Compare planned vs delivered, how much flexible time was used and what it produced. Adjust the split or staffing for next month.</p>
+        </li>
+      </ol>
+      <p class="loop-back"><span aria-hidden="true">↺</span> The month-end review feeds the next month’s plan and the next quarter.</p>
+
+      <div class="capacity">
+        <h3>Book slots, not percentages</h3>
+        <p>A percentage only works once it is translated into slots per person, sized by format. Effort varies widely: a designer might finish four or five simple statics in a day, while one original carousel can take most of that day.</p>
+        <table>
+          <thead><tr><th scope="col">Illustrative designer day</th><th scope="col">Planned (70%)</th><th scope="col">Flexible (30%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Simple statics</th><td>3 from the monthly plan</td><td>1–2 tests or adaptations</td></tr>
+            <tr><th scope="row">Original carousel day</th><td>Carousel from the plan</td><td>Uses the flexible slot</td></tr>
+          </tbody>
+        </table>
+        <ul class="rules">
+          <li><strong>The flexible 30% stays open.</strong> It is not filled with planned work in advance.</li>
+          <li><strong>Unused flexible time is released</strong> to planned work later in the day.</li>
+          <li><strong>Every request is logged</strong> with request time, delivery time and format, so the month-end review uses real numbers.</li>
+        </ul>
       </div>
-      <ol id="steps" aria-label="Walkthrough handoffs"></ol>
-      <p id="step-text" aria-live="polite"></p>
     </section>
-    <footer id="reference-note">Department assignments are illustrative and use role titles.</footer>
+
+    <footer>Proposed workflow for discussion. Roles and slot counts are illustrative.</footer>
   </main>
 </body>
 </html>

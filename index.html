@@ -1,0 +1,65 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how client information and creative delivery move through a Performance account team.">
+  <meta name="robots" content="noindex">
+  <title>Account delivery map | Performance</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="map.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span class="wordmark"><i aria-hidden="true"></i> ACCOUNT OPERATIONS</span>
+      <span class="status">Proposed workflow</span>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Account delivery map<span>.</span></h1>
+      <p>The Execution Lead connects the client conversation, department decisions and day-to-day delivery.</p>
+    </section>
+    <div class="toolbar">
+      <nav class="views" aria-label="Map views">
+        <button type="button" data-view="performance" aria-pressed="true">Performance structure</button>
+        <button type="button" data-view="keemti" aria-pressed="false">Keemti Hyperlocal</button>
+      </nav>
+      <button type="button" id="reset">Reset focus <span aria-hidden="true">↺</span></button>
+    </div>
+    <section class="workspace" aria-label="Interactive account flow">
+      <div class="map-panel">
+        <div class="map-head">
+          <h2 id="map-title">Performance team</h2>
+          <span>Hover to trace · Select to pin</span>
+        </div>
+        <div class="map" id="map">
+          <canvas aria-hidden="true"></canvas>
+          <button class="role" data-role="client" aria-pressed="false"><span>CLIENT</span><strong>Client team</strong></button>
+          <button class="role" data-role="poc" aria-pressed="false"><span>POC</span><strong>Account owner</strong></button>
+          <button class="role" data-role="el" aria-pressed="false"><span>EL</span><strong>Execution Lead</strong></button>
+          <button class="role" data-role="gl" aria-pressed="false"><span>GL</span><strong>Growth Lead</strong></button>
+          <button class="role" data-role="e1" aria-pressed="false"><span>E1</span><strong>Execution owner</strong></button>
+          <button class="role" data-role="e2" aria-pressed="false"><span>E2</span><strong>Execution support</strong></button>
+          <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE</span><strong>Copy + Design</strong></button>
+        </div>
+        <div class="legend" aria-label="Arrow legend"><span><i></i> Account communication</span><span><i></i> Execution handoff</span><span><i></i> When needed</span></div>
+      </div>
+      <aside class="details" aria-labelledby="detail-title">
+        <div class="detail-label" id="detail-label">OVERVIEW</div>
+        <h2 id="detail-title">The EL connects both sides</h2>
+        <p id="detail-summary">Select a role to see what it sends, what it receives and who it works with.</p>
+        <ul id="detail-routes"></ul>
+      </aside>
+    </section>
+    <section class="example" id="example" hidden aria-labelledby="example-title">
+      <div class="example-header">
+        <div><p class="eyebrow">ILLUSTRATIVE WALKTHROUGH</p><h2 id="example-title">A store-launch creative request</h2></div>
+        <div class="step-controls"><button type="button" id="previous">Back</button><button type="button" id="next">Next handoff →</button></div>
+      </div>
+      <ol id="steps" aria-label="Walkthrough handoffs"></ol>
+      <p id="step-text" aria-live="polite"></p>
+    </section>
+    <footer id="reference-note">The Performance roster informs the hierarchy. This map uses proposed functional roles for one account.</footer>
+  </main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿const roles = {
+const roles = {
   client: {
     title: 'Client team',
     summary: 'The client shares objectives, constraints, feedback and approvals with the account POC.',
@@ -67,13 +67,15 @@ const focusEdges = {
   creative: ['e1-creative', 'el-e1']
 };
 const steps = [
-  { title: 'Client request', edge: 'client-poc', from: 'client', text: 'A store launch needs a local ad. The client gives the POC the location, launch date, approved offer and approval contact.' },
-  { title: 'POC briefs EL', edge: 'poc-el', from: 'poc', text: 'The POC passes the complete client request and needed-by date to the Performance EL. The EL confirms timing or flags missing information.' },
-  { title: 'GL if needed', edge: 'el-gl', from: 'el', text: 'If the request changes campaign budget, priorities or the reporting approach, the EL brings that decision to the Growth Lead.' },
-  { title: 'Execution brief', edge: 'el-e1', extra: 'el-e2', from: 'el', text: 'The EL gives E1 and E2 the full execution brief. E1 owns campaign setup and the creative request. E2 checks location, approved offer, landing destination and launch readiness.' },
-  { title: 'Creative handoff', edge: 'e1-creative', both: true, from: 'e1', text: 'E1 sends Copy and Design the complete asset brief and deadline. Creative returns the exact approved version or a revised ETA. E1 and E2 report readiness or blockers to the EL.' },
-  { title: 'Update to POC', edge: 'poc-el', from: 'el', text: 'The EL returns the blocker and next action, or the verified launch time and ad reference, to the POC.' },
-  { title: 'Client update', edge: 'client-poc', from: 'poc', text: 'The POC takes the confirmed outcome or revised timing back to the client and captures any feedback for the EL.' }
+  { title: 'Client request', edge: 'client-poc', from: 'client', text: 'The client asks for a local ad to drive store visits. They give the POC the location, offer, budget constraints, needed-by date and approval contact.' },
+  { title: 'POC briefs EL', edge: 'poc-el', from: 'poc', text: 'The POC passes the client objective, complete request and deadline to the Performance EL. The EL confirms timing or flags missing information.' },
+  { title: 'Execution brief', edge: 'el-e1', extra: 'el-e2', from: 'el', text: 'The EL gives E1 and E2 the complete execution brief. In this example E1 owns campaign setup and the creative request, while E2 checks the location, offer, landing destination and launch readiness.' },
+  { title: 'Creative handoff', edge: 'e1-creative', both: true, from: 'e1', text: 'E1 sends Copy and Design the asset brief and deadline. Creative returns a reviewable asset version or a revised ETA.' },
+  { title: 'Status to EL', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'E1 and E2 report to the EL with the asset version, QA checks or blockers. The EL updates the POC with the status and next action.' },
+  { title: 'GL if needed', edge: 'el-gl', both: true, from: 'el', optional: true, text: 'If a late asset threatens launch or a growth, budget or reporting decision is needed, the EL brings the relevant issue to the GL. The GL returns a priority, resource or timing decision. Skip this handoff when the EL can resolve the issue directly.' },
+  { title: 'Client approval', edge: 'poc-el', extra: 'client-poc', both: true, from: 'el', text: 'The EL shares the checked creative with the POC. The POC requests any required client approval and relays approval of that exact version, or change requests, to the EL. The EL routes any revisions back into execution.' },
+  { title: 'Launch confirmation', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'With the required approval recorded, E1 launches the approved version. E2 completes the assigned checks. Both report back to the EL with the launch time, ad reference or any exception.' },
+  { title: 'Client update', edge: 'poc-el', extra: 'client-poc', from: 'el', extraFrom: 'poc', text: 'The EL gives the POC the verified launch time and ad reference, or a blocker with revised timing. The POC closes the loop with the client and relays any feedback.' }
 ];
 
 const map = document.querySelector('#map');
@@ -116,7 +118,7 @@ function setView(name) {
   view = name;
   example.hidden = name !== 'keemti';
   viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === name)));
-  document.querySelector('#map-title').textContent = name === 'keemti' ? 'Keemti Hyperlocal · Performance' : 'Performance team';
+  document.querySelector('#map-title').textContent = name === 'keemti' ? 'Keemti Hyperlocal · Example' : 'Performance team';
   showStep(name === 'keemti' ? 0 : null);
 }
 
@@ -169,10 +171,11 @@ function draw(active, current) {
     points.slice(1).forEach(point => context.lineTo(point.x, point.y));
     context.stroke();
 
-    if (!current || !active.has(edge.id) || current.both || current.from === edge.to) {
+    const sender = edge.id === current?.extra ? current.extraFrom ?? current.from : current?.from;
+    if (!current || !active.has(edge.id) || current.both || sender === edge.to) {
       arrow(points[0], points[1], color);
     }
-    if (!current || !active.has(edge.id) || current.both || current.from === edge.from) {
+    if (!current || !active.has(edge.id) || current.both || sender === edge.from) {
       arrow(points.at(-1), points.at(-2), color);
     }
   }
@@ -187,6 +190,7 @@ function render() {
   for (const [key, node] of Object.entries(nodes)) {
     node.classList.toggle('is-selected', key === role || key === route?.from);
     node.classList.toggle('is-dim', !visible.has(key));
+    node.classList.toggle('is-downstream', role === 'poc' && ['gl', 'e1', 'e2'].includes(key));
     node.setAttribute('aria-pressed', String(key === pinned));
   }
 
@@ -237,7 +241,12 @@ document.querySelector('#reset').addEventListener('click', () => showStep(null))
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') showStep(null);
 });
-previous.addEventListener('click', () => showStep(step - 1));
-next.addEventListener('click', () => showStep((step ?? -1) + 1));
+function moveStep(offset) {
+  let index = (step ?? -1) + offset;
+  if (steps[index]?.optional) index += offset;
+  showStep(index);
+}
+previous.addEventListener('click', () => moveStep(-1));
+next.addEventListener('click', () => moveStep(1));
 new ResizeObserver(render).observe(map);
 setView(view);

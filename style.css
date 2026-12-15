@@ -94,3 +94,4 @@ footer { padding: 16px 0 28px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .role { transition: none; }
 }
+.role.is-downstream { opacity: .74; }

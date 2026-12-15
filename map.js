@@ -21,7 +21,7 @@ const roles = {
       ['POC ↔ EL', 'Receive the client context. Return the plan, progress, risks and outcome.'],
       ['EL ↔ GL, when needed', 'Bring the relevant growth, reporting or execution decision to the GL and relay the direction back into the work.'],
       ['EL ↔ E1 and E2', 'Send the complete execution brief, ownership and deadlines. Collect status, risks and proof of completion.'],
-      ['E1 ↔ Creative', 'The EL can see the status of the creative dependency through E1.']
+      ['E1 ↔ Creative EL', 'The EL can see the status of the creative dependency through E1.']
     ]
   },
   gl: {
@@ -34,7 +34,7 @@ const roles = {
     summary: 'E1 owns Performance execution and coordinates specs with the Creative EL in this example.',
     routes: [
       ['EL ↔ E1', 'Receive the full brief. Report progress, blockers and the verified outcome to the EL.'],
-      ['E1 ↔ Creative', 'Provide the campaign brief, formats and deadline. Receive the approved asset version or a revised ETA.']
+      ['E1 ↔ Creative EL', 'Provide the campaign brief, formats and deadline. Receive the approved asset version or a revised ETA.']
     ]
   },
   e2: {
@@ -55,25 +55,26 @@ const edges = [
   { id: 'el-gl', from: 'el', to: 'gl', kind: 'decision' },
   { id: 'el-e1', from: 'el', to: 'e1', kind: 'execution' },
   { id: 'el-e2', from: 'el', to: 'e2', kind: 'execution' },
+  { id: 'poc-creative', from: 'poc', to: 'creative', kind: 'account' },
   { id: 'e1-creative', from: 'e1', to: 'creative', kind: 'execution' }
 ];
 const focusEdges = {
   client: ['client-poc', 'poc-el'],
-  poc: ['client-poc', 'poc-el', 'el-gl', 'el-e1', 'el-e2'],
+  poc: ['client-poc', 'poc-el', 'poc-creative', 'el-gl', 'el-e1', 'el-e2'],
   el: ['poc-el', 'el-gl', 'el-e1', 'el-e2', 'e1-creative'],
   gl: ['el-gl'],
   e1: ['el-e1', 'e1-creative'],
   e2: ['el-e2'],
-  creative: ['e1-creative', 'el-e1']
+  creative: ['poc-creative', 'e1-creative']
 };
 const steps = [
   { title: 'Client request', edge: 'client-poc', from: 'client', text: 'The client asks for a local ad to drive store visits. They give the POC the location, offer, budget constraints, needed-by date and approval contact.' },
   { title: 'POC briefs EL', edge: 'poc-el', from: 'poc', text: 'The POC passes the client objective, complete request and deadline to the Performance EL. The EL confirms timing or flags missing information.' },
   { title: 'Execution brief', edge: 'el-e1', extra: 'el-e2', from: 'el', text: 'The EL gives E1 and E2 the complete execution brief. In this example E1 owns campaign setup and coordinates creative requirements, while E2 checks the location, offer, landing destination and launch readiness.' },
-  { title: 'Creative handoff', edge: 'e1-creative', both: true, from: 'e1', text: 'The POC briefs the Creative EL in parallel. Performance E1 confirms ad specs and deadline with the Creative EL, who assigns the work to Creative E1/E2 and returns the version or ETA. If Copy is scoped separately, the POC briefs the Copy EL directly.' },
-  { title: 'Status to EL', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'E1 and E2 report to the EL with the asset version, QA checks or blockers. The EL updates the POC with the status and next action.' },
+  { title: 'Creative handoff', edge: 'poc-creative', extra: 'e1-creative', both: true, from: 'e1', text: 'The POC briefs the Creative EL in parallel. Performance E1 confirms ad specs and deadline with the Creative EL, who assigns the work to Creative E1/E2 and returns the version or ETA. If Copy is scoped separately, the POC briefs the Copy EL directly.' },
+  { title: 'Status to EL', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'E1 and E2 report to the EL with the asset version, QA checks or blockers. The Performance EL updates the POC on campaign readiness, and the Creative EL gives the POC a direct production update.' },
   { title: 'GL if needed', edge: 'el-gl', both: true, from: 'el', optional: true, text: 'If a late asset threatens launch or a growth, budget or reporting decision is needed, the EL brings the relevant issue to the GL. The GL returns a priority, resource or timing decision. Skip this handoff when the EL can resolve the issue directly.' },
-  { title: 'Client approval', edge: 'poc-el', extra: 'client-poc', both: true, from: 'el', text: 'The EL shares the checked creative with the POC. The POC requests any required client approval and relays approval of that exact version, or change requests, to the EL. The EL routes any revisions back into execution.' },
+  { title: 'Client approval', edge: 'poc-el', extra: 'client-poc', additional: 'poc-creative', both: true, from: 'el', text: 'The Creative EL shares the checked asset with the POC. The POC obtains any required client approval, passes the approved version or changes directly to the Creative EL, and keeps the Performance EL informed.' },
   { title: 'Launch confirmation', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'With the required approval recorded, E1 launches the approved version. E2 completes the assigned checks. Both report back to the EL with the launch time, ad reference or any exception.' },
   { title: 'Client update', edge: 'poc-el', extra: 'client-poc', from: 'el', extraFrom: 'poc', text: 'The EL gives the POC the verified launch time and ad reference, or a blocker with revised timing. The POC closes the loop with the client and relays any feedback.' }
 ];
@@ -167,6 +168,11 @@ function draw(active, current) {
       points = [{ x: a.x + a.w / 2 + 3, y: a.y }, { x: base.width - 5, y: a.y },
         { x: base.width - 5, y: b.y }, { x: b.x + b.w / 2 + 3, y: b.y }];
     }
+    if (edge.id === 'poc-creative' && window.matchMedia('(max-width: 550px)').matches) {
+      const gapY = a.y + a.h / 2 + 12;
+      points = [{ x: a.x - a.w / 4, y: a.y + a.h / 2 + 3 }, { x: a.x - a.w / 4, y: gapY },
+        { x: 5, y: gapY }, { x: 5, y: b.y }, { x: b.x - b.w / 2 - 3, y: b.y }];
+    }
     const color = active.has(edge.id) ? colors[edge.kind] : '#59625b';
     context.strokeStyle = color;
     context.lineWidth = active.has(edge.id) ? 1.8 : 1;
@@ -190,7 +196,7 @@ function render() {
   const role = hovered ?? pinned;
   const current = step === null ? null : steps[step];
   const route = role ? null : current;
-  const active = new Set(role ? focusEdges[role] : route ? [route.edge, route.extra] : edges.map(e => e.id));
+  const active = new Set(role ? focusEdges[role] : route ? [route.edge, route.extra, route.additional] : edges.map(e => e.id));
   const visible = new Set(edges.filter(edge => active.has(edge.id)).flatMap(edge => [edge.from, edge.to]));
   for (const [key, node] of Object.entries(nodes)) {
     node.classList.toggle('is-selected', key === role || key === route?.from);

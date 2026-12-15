@@ -33,8 +33,8 @@
   <main class="wrap">
     <section id="example-section" class="section" aria-labelledby="example-heading">
       <p class="eyebrow">Client example</p>
-      <h2 id="example-heading">Keemti Hyperlocal · Performance team</h2>
-      <p class="lede">Performance is the reference team because most paid-media delivery depends on Creative. The POC also speaks directly to the ELs of the other scoped departments, such as Retention, Creative and Copy.</p>
+      <h2 id="example-heading">Keemti Hyperlocal · Paid Media, Creative and Retention</h2>
+      <p class="lede">Keemti Hyperlocal uses three departments. Each has the same structure: a Growth Lead (GL), an Execution Lead (EL), and two executives (E1 and E2). The POC speaks directly to each department’s EL, never to its executives. If Copy is scoped separately on an account, it becomes a fourth lane with the same structure.</p>
 
       <div class="hint" id="hint" role="note">
         <span class="hint-icon" aria-hidden="true">
@@ -46,20 +46,47 @@
       <div class="workspace">
         <div class="map-panel">
           <div class="map-head">
-            <h3>Who talks to whom</h3>
+            <h3>Who talks to whom, across departments</h3>
             <button type="button" id="reset">Reset <span aria-hidden="true">↺</span></button>
           </div>
           <div class="map is-fresh" id="map">
             <canvas aria-hidden="true"></canvas>
-            <button class="role" data-role="client" aria-pressed="false"><span>CLIENT</span><strong>Client team</strong></button>
-            <button class="role" data-role="poc" aria-pressed="false"><span>POC</span><strong>Account owner</strong><em class="start-tag">Start here</em></button>
-            <button class="role" data-role="el" aria-pressed="false"><span>PERFORMANCE EL</span><strong>Execution Lead</strong></button>
-            <button class="role" data-role="gl" aria-pressed="false"><span>GL</span><strong>Growth Lead</strong></button>
-            <button class="role" data-role="e1" aria-pressed="false"><span>E1</span><strong>Execution owner</strong></button>
-            <button class="role" data-role="e2" aria-pressed="false"><span>E2</span><strong>Execution support</strong></button>
-            <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE EL</span><strong>Creative handoff</strong></button>
+            <div class="top-row">
+              <button class="role" data-role="client" aria-pressed="false"><span>CLIENT</span><strong>Keemti team</strong></button>
+              <button class="role role-poc" data-role="poc" aria-pressed="false"><span>POC</span><strong>Account owner</strong><em class="start-tag">Start here</em></button>
+            </div>
+            <div class="lanes">
+              <div class="lane lane-creative" data-lane="creative">
+                <span class="lane-label">Creative</span>
+                <button class="role r-el" data-role="creative-el" aria-pressed="false" aria-label="Creative Execution Lead"><span>EL</span><strong>Execution Lead</strong></button>
+                <button class="role r-gl" data-role="creative-gl" aria-pressed="false" aria-label="Creative Growth Lead"><span>GL</span><strong>Growth Lead</strong></button>
+                <button class="role r-e1" data-role="creative-e1" aria-pressed="false" aria-label="Creative Execution owner"><span>E1</span><strong>Execution owner</strong></button>
+                <button class="role r-e2" data-role="creative-e2" aria-pressed="false" aria-label="Creative Execution support"><span>E2</span><strong>Execution support</strong></button>
+              </div>
+              <div class="lane lane-paid" data-lane="paid">
+                <span class="lane-label">Paid Media</span>
+                <button class="role r-el" data-role="paid-el" aria-pressed="false" aria-label="Paid Media Execution Lead"><span>EL</span><strong>Execution Lead</strong></button>
+                <button class="role r-gl" data-role="paid-gl" aria-pressed="false" aria-label="Paid Media Growth Lead"><span>GL</span><strong>Growth Lead</strong></button>
+                <button class="role r-e1" data-role="paid-e1" aria-pressed="false" aria-label="Paid Media Execution owner"><span>E1</span><strong>Execution owner</strong></button>
+                <button class="role r-e2" data-role="paid-e2" aria-pressed="false" aria-label="Paid Media Execution support"><span>E2</span><strong>Execution support</strong></button>
+              </div>
+              <div class="lane lane-retention" data-lane="retention">
+                <span class="lane-label">Retention</span>
+                <button class="role r-el" data-role="retention-el" aria-pressed="false" aria-label="Retention Execution Lead"><span>EL</span><strong>Execution Lead</strong></button>
+                <button class="role r-gl" data-role="retention-gl" aria-pressed="false" aria-label="Retention Growth Lead"><span>GL</span><strong>Growth Lead</strong></button>
+                <button class="role r-e1" data-role="retention-e1" aria-pressed="false" aria-label="Retention Execution owner"><span>E1</span><strong>Execution owner</strong></button>
+                <button class="role r-e2" data-role="retention-e2" aria-pressed="false" aria-label="Retention Execution support"><span>E2</span><strong>Execution support</strong></button>
+              </div>
+            </div>
           </div>
           <div class="legend" aria-label="Arrow legend"><span><i></i> Account communication</span><span><i></i> Execution handoff</span><span><i></i> Only when needed</span></div>
+        </div>
+        <div class="walkthrough" id="example" aria-labelledby="walk-title">
+          <div class="walk-head">
+            <div><p class="eyebrow small">Walkthrough</p><h3 id="walk-title">Follow a store-launch request across all three departments</h3></div>
+            <div class="step-controls"><button type="button" id="previous">← Back</button><button type="button" id="next" class="primary">Start walkthrough →</button></div>
+          </div>
+          <ol id="steps" aria-label="Walkthrough handoffs"></ol>
         </div>
         <aside class="details" aria-labelledby="detail-title" aria-live="polite">
           <div class="detail-label" id="detail-label">OVERVIEW</div>
@@ -69,14 +96,6 @@
         </aside>
       </div>
 
-      <div class="walkthrough" id="example" aria-labelledby="walk-title">
-        <div class="walk-head">
-          <div><p class="eyebrow small">Walkthrough</p><h3 id="walk-title">A store-launch creative request</h3></div>
-          <div class="step-controls"><button type="button" id="previous">← Back</button><button type="button" id="next" class="primary">Start walkthrough →</button></div>
-        </div>
-        <ol id="steps" aria-label="Walkthrough handoffs"></ol>
-        <p id="step-text" aria-live="polite"></p>
-      </div>
     </section>
 
     <section id="sprint-section" class="section" aria-labelledby="sprint-heading">

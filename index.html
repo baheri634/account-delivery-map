@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -21,12 +21,26 @@
     </section>
     <div class="toolbar">
       <nav class="views" aria-label="Map views">
-        <button type="button" data-view="performance" aria-pressed="true">Performance structure</button>
+        <button type="button" data-view="overview" aria-pressed="true">Account overview</button>
+        <button type="button" data-view="performance" aria-pressed="false">Performance structure</button>
         <button type="button" data-view="keemti" aria-pressed="false">Keemti Hyperlocal</button>
       </nav>
       <button type="button" id="reset">Reset focus <span aria-hidden="true">↺</span></button>
     </div>
-    <section class="workspace" aria-label="Interactive account flow">
+    <section id="account-overview" class="account-overview" aria-labelledby="account-overview-title">
+      <header class="map-head">
+        <h2 id="account-overview-title">Keemti Hyperlocal · Account overview</h2>
+        <span>Hover to trace · Select to pin</span>
+      </header>
+      <div class="department-map">
+        <button class="account-poc" type="button" data-department-role="account:poc" aria-pressed="false">
+          <span>POC</span><strong>Account owner</strong>
+        </button>
+        <div id="department-lanes" class="department-lanes"></div>
+      </div>
+      <p id="department-detail" class="department-detail" aria-live="polite"></p>
+    </section>
+    <section class="workspace" id="team-map" aria-label="Interactive department flow" hidden>
       <div class="map-panel">
         <div class="map-head">
           <h2 id="map-title">Performance team</h2>
@@ -40,7 +54,7 @@
           <button class="role" data-role="gl" aria-pressed="false"><span>GL</span><strong>Growth Lead</strong></button>
           <button class="role" data-role="e1" aria-pressed="false"><span>E1</span><strong>Execution owner</strong></button>
           <button class="role" data-role="e2" aria-pressed="false"><span>E2</span><strong>Execution support</strong></button>
-          <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE</span><strong>Copy + Design</strong></button>
+          <button class="role" data-role="creative" aria-pressed="false"><span>CREATIVE EL</span><strong>Creative handoff</strong></button>
         </div>
         <div class="legend" aria-label="Arrow legend"><span><i></i> Account communication</span><span><i></i> Execution handoff</span><span><i></i> When needed</span></div>
       </div>
@@ -59,7 +73,7 @@
       <ol id="steps" aria-label="Walkthrough handoffs"></ol>
       <p id="step-text" aria-live="polite"></p>
     </section>
-    <footer id="reference-note">The Performance roster informs the hierarchy. This map uses proposed functional roles for one account.</footer>
+    <footer id="reference-note">Department assignments are illustrative and use role titles.</footer>
   </main>
 </body>
 </html>

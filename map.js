@@ -31,7 +31,7 @@ const roles = {
   },
   e1: {
     title: 'Execution owner',
-    summary: 'E1 owns the Performance execution and coordinates the creative dependency in this example.',
+    summary: 'E1 owns Performance execution and coordinates specs with the Creative EL in this example.',
     routes: [
       ['EL ↔ E1', 'Receive the full brief. Report progress, blockers and the verified outcome to the EL.'],
       ['E1 ↔ Creative', 'Provide the campaign brief, formats and deadline. Receive the approved asset version or a revised ETA.']
@@ -43,9 +43,9 @@ const roles = {
     routes: [['EL ↔ E2', 'Receive the brief and specific tasks. Return QA results, updates or blockers to the EL.']]
   },
   creative: {
-    title: 'Copy + Design',
-    summary: 'Creative supplies the approved copy and assets required for Performance to deliver.',
-    routes: [['Creative ↔ E1', 'Confirm what is needed, who owns it and by when. Return the asset version, approval state or revised ETA.']]
+    title: 'Creative Execution Lead',
+    summary: 'The POC briefs the Creative EL directly. Performance coordinates production specs and asset readiness with that EL.',
+    routes: [['POC ↔ Creative EL', 'Share client context, approvals and status. The Account overview shows this direct handoff.'], ['Creative EL ↔ Performance E1', 'Confirm formats, asset version, approval state and revised ETA. Creative assigns work to its own E1 and E2.']]
   }
 };
 
@@ -69,8 +69,8 @@ const focusEdges = {
 const steps = [
   { title: 'Client request', edge: 'client-poc', from: 'client', text: 'The client asks for a local ad to drive store visits. They give the POC the location, offer, budget constraints, needed-by date and approval contact.' },
   { title: 'POC briefs EL', edge: 'poc-el', from: 'poc', text: 'The POC passes the client objective, complete request and deadline to the Performance EL. The EL confirms timing or flags missing information.' },
-  { title: 'Execution brief', edge: 'el-e1', extra: 'el-e2', from: 'el', text: 'The EL gives E1 and E2 the complete execution brief. In this example E1 owns campaign setup and the creative request, while E2 checks the location, offer, landing destination and launch readiness.' },
-  { title: 'Creative handoff', edge: 'e1-creative', both: true, from: 'e1', text: 'E1 sends Copy and Design the asset brief and deadline. Creative returns a reviewable asset version or a revised ETA.' },
+  { title: 'Execution brief', edge: 'el-e1', extra: 'el-e2', from: 'el', text: 'The EL gives E1 and E2 the complete execution brief. In this example E1 owns campaign setup and coordinates creative requirements, while E2 checks the location, offer, landing destination and launch readiness.' },
+  { title: 'Creative handoff', edge: 'e1-creative', both: true, from: 'e1', text: 'The POC briefs the Creative EL in parallel. Performance E1 confirms ad specs and deadline with the Creative EL, who assigns the work to Creative E1/E2 and returns the version or ETA. If Copy is scoped separately, the POC briefs the Copy EL directly.' },
   { title: 'Status to EL', edge: 'el-e1', extra: 'el-e2', from: 'e1', extraFrom: 'e2', text: 'E1 and E2 report to the EL with the asset version, QA checks or blockers. The EL updates the POC with the status and next action.' },
   { title: 'GL if needed', edge: 'el-gl', both: true, from: 'el', optional: true, text: 'If a late asset threatens launch or a growth, budget or reporting decision is needed, the EL brings the relevant issue to the GL. The GL returns a priority, resource or timing decision. Skip this handoff when the EL can resolve the issue directly.' },
   { title: 'Client approval', edge: 'poc-el', extra: 'client-poc', both: true, from: 'el', text: 'The EL shares the checked creative with the POC. The POC requests any required client approval and relays approval of that exact version, or change requests, to the EL. The EL routes any revisions back into execution.' },
@@ -83,6 +83,8 @@ const canvas = map.querySelector('canvas');
 const context = canvas.getContext('2d');
 const nodes = Object.fromEntries([...map.querySelectorAll('[data-role]')].map(node => [node.dataset.role, node]));
 const viewButtons = [...document.querySelectorAll('[data-view]')];
+const overview = document.querySelector('#account-overview');
+const teamMap = document.querySelector('#team-map');
 const detailLabel = document.querySelector('#detail-label');
 const detailTitle = document.querySelector('#detail-title');
 const detailSummary = document.querySelector('#detail-summary');
@@ -91,7 +93,7 @@ const stepList = document.querySelector('#steps');
 const example = document.querySelector('#example');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
-let view = 'performance';
+let view = 'overview';
 let pinned = null;
 let hovered = null;
 let step = null;
@@ -117,6 +119,9 @@ function showStep(index) {
 function setView(name) {
   view = name;
   example.hidden = name !== 'keemti';
+  overview.hidden = name !== 'overview';
+  teamMap.hidden = name === 'overview';
+  resetDepartmentFocus();
   viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === name)));
   document.querySelector('#map-title').textContent = name === 'keemti' ? 'Keemti Hyperlocal · Example' : 'Performance team';
   showStep(name === 'keemti' ? 0 : null);
@@ -237,9 +242,13 @@ for (const [role, node] of Object.entries(nodes)) {
   });
 }
 viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
-document.querySelector('#reset').addEventListener('click', () => showStep(null));
+function resetFocus() {
+  if (view === 'overview') resetDepartmentFocus();
+  else showStep(null);
+}
+document.querySelector('#reset').addEventListener('click', resetFocus);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') showStep(null);
+  if (event.key === 'Escape') resetFocus();
 });
 function moveStep(offset) {
   let index = (step ?? -1) + offset;
@@ -248,5 +257,97 @@ function moveStep(offset) {
 }
 previous.addEventListener('click', () => moveStep(-1));
 next.addEventListener('click', () => moveStep(1));
+const departments = [
+  { key: 'retention', title: 'Retention' },
+  { key: 'paid', title: 'Paid Media' },
+  { key: 'creative', title: 'Creative' },
+  { key: 'copy', title: 'Copy' }
+];
+const departmentRoles = [
+  ['el', 'Execution Lead'],
+  ['gl', 'Growth Lead'],
+  ['e1', 'Execution owner'],
+  ['e2', 'Execution support']
+];
+const overviewIntro = 'The POC exchanges briefs and updates directly with the Retention, Paid Media and Creative ELs. Copy has its own delivery structure. When Copy has a separate commitment, the POC also works directly with its EL.';
+const lanes = document.querySelector('#department-lanes');
+const departmentDetail = document.querySelector('#department-detail');
+let departmentPinned = null;
+let departmentHovered = null;
+
+for (const department of departments) {
+  const lane = document.createElement('article');
+  lane.className = 'department';
+  lane.dataset.department = department.key;
+  lane.innerHTML = `
+    <h3>${department.title}</h3>
+    <p class="department-route">${department.key === 'copy' ? 'POC ↔ EL when separately scoped' : 'POC ↔ EL'}</p>
+    <div class="department-roles">
+      ${departmentRoles.map(([key, title]) =>
+        `<button type="button" data-department-role="${department.key}:${key}" aria-label="${department.title} ${title}" aria-pressed="false"><span>${key.toUpperCase()}</span>${title}</button>`
+      ).join('')}
+    </div>`;
+  lanes.append(lane);
+}
+
+const departmentButtons = [...overview.querySelectorAll('[data-department-role]')];
+
+function departmentSummary(lane, role) {
+  if (!role || role === 'poc') return overviewIntro;
+  const title = departments.find(department => department.key === lane).title;
+  const descriptions = {
+    el: 'EL exchanges client context and account status with the POC, brings relevant growth, reporting or execution decisions to the GL when needed, and briefs E1 and E2 in full.',
+    gl: 'GL discusses department growth, reporting or execution decisions with the EL when needed. The EL takes that direction back into account delivery.',
+    e1: 'E1 receives the full brief from the EL, owns the assigned execution, and reports progress, blockers and completed work to the EL.',
+    e2: 'E2 receives the full brief and assigned checks from the EL, and reports progress, QA or blockers back to the EL.'
+  };
+  return title + ' ' + descriptions[role];
+}
+
+function renderDepartments() {
+  const active = departmentHovered ?? departmentPinned;
+  const [lane, role] = active?.split(':') ?? [];
+  for (const button of departmentButtons) {
+    const key = button.dataset.departmentRole;
+    const [buttonLane, buttonRole] = key.split(':');
+    const directPoc = role === 'poc' && buttonRole === 'el';
+    const sameLane = buttonLane === lane && (role === 'el' || buttonRole === 'el');
+    const directToPoc = role === 'el' && buttonRole === 'poc';
+    const dim = active && key !== active && !directPoc && !sameLane && !directToPoc;
+    button.classList.toggle('is-dim', Boolean(dim));
+    button.classList.toggle('is-selected', key === active);
+    button.setAttribute('aria-pressed', String(key === departmentPinned));
+  }
+  for (const card of lanes.children) {
+    card.querySelector('.department-route').classList.toggle('is-dim',
+      Boolean(active && role !== 'poc' && !(role === 'el' && card.dataset.department === lane)));
+  }
+  departmentDetail.textContent = departmentSummary(lane, role);
+}
+
+function resetDepartmentFocus() {
+  departmentPinned = null;
+  departmentHovered = null;
+  renderDepartments();
+}
+
+for (const button of departmentButtons) {
+  const key = button.dataset.departmentRole;
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    departmentHovered = key;
+    renderDepartments();
+  });
+  button.addEventListener('pointerleave', () => {
+    departmentHovered = null;
+    renderDepartments();
+  });
+  button.addEventListener('click', () => {
+    departmentPinned = departmentPinned === key ? null : key;
+    departmentHovered = null;
+    renderDepartments();
+  });
+}
+
 new ResizeObserver(render).observe(map);
 setView(view);

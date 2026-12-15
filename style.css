@@ -95,3 +95,27 @@ footer { padding: 16px 0 28px; font-size: 12px; }
   .role { transition: none; }
 }
 .role.is-downstream { opacity: .74; }
+
+.account-overview { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.department-map { padding: 22px 18px 17px; background: radial-gradient(#38433a 1px, transparent 1px) 0 0/18px 18px, #121713; }
+.account-poc { display: block; margin: 0 auto 14px; padding: 9px 16px; border: 1px solid var(--blue); border-radius: 7px; background: #202a23; }
+.account-poc span { color: var(--blue); margin-right: 8px; font-family: ui-monospace, monospace; }
+.department-lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+.department { background: #161d18; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.department h3 { margin: 0; padding: 8px 11px 0; font-size: 15px; }
+.department-route { margin: 0; color: var(--blue); padding: 4px 11px 8px; font-size: 12px; border-bottom: 1px solid var(--line); }
+.department-route.is-dim { color: var(--text); opacity: .57; }
+.department-roles { padding: 8px; display: grid; gap: 5px; }
+.department-roles button { text-align: left; background: #202a23; border: 1px solid #46574a; border-radius: 5px; padding: 5px 7px; font-size: 13px; transition: opacity .15s; }
+.department-roles button[data-department-role$=":el"] { background: #303e21; border-color: #94aa56; }
+.department-roles button span { display: inline-block; min-width: 25px; color: var(--lime); font: 650 11px/1.25 ui-monospace, monospace; }
+.department-roles button.is-dim, .account-poc.is-dim { filter: grayscale(1); opacity: .47; }
+.department-roles button.is-selected, .account-poc.is-selected { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+.department-detail { border-top: 1px solid var(--line); padding: 12px 17px; min-height: 52px; color: var(--text); }
+.views { flex-wrap: wrap; }
+@media (max-width: 780px) {
+  .department-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .department-roles button { transition: none; }
+}
